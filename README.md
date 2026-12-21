@@ -85,7 +85,55 @@ documentation gap rather than anything hidden.
 
 ---
 
-## Secondary findings
+## What the model learned — and a pre-registered prediction that failed
+
+Before looking at any importance scores, one prediction was written down: the
+top-ranked bits should contain basic nitrogens or aromatic rings, the binding
+features reported for Tyr652 and Phe656.
+
+**That prediction was wrong, and is reported as a mismatch.** The top bit
+(#807) is a *polar* functional group pointing the other way. It is on in 6,570
+training molecules (61%), and that group's blocker rate is 0.414 — below
+average. It is a safety signal, not a risk signal.
+
+Because one bit can be shared by unrelated fragments, the follow-up avoided
+fingerprints entirely: molecules were grouped by matching functional groups
+directly with SMARTS. Bit #807 did turn out to be a collision between two
+different functional groups, but both are polar, so the reading did not
+conflict.
+
+**Blocker rate falls monotonically as polar group count rises.** The difference
+between the extremes is 0.347, well outside the error; the middle two groups
+differ by 0.024, inside the standard error (±0.019), so no ordering is claimed
+between them.
+
+**The effect does not ride on lipophilicity.** Hydroxyl-only (logP 3.55) and
+both-groups (logP 3.59) have essentially the same logP but blocker rates of
+0.459 and 0.288. TPSA and H-bond donor/acceptor counts, by contrast, move
+monotonically against blocker rate. This is consistent with the week-1
+logP-only baseline stalling at AUROC 0.702.
+
+**Stratifying by molecular weight reverses the sign of a relationship.**
+Polar-rich molecules are also heavier (mean 398 → 471). Adding the functional
+groups accounts for roughly 33 of that; the remaining ~40 is a baseline size
+difference, so polarity and weight move together and the raw comparison cannot
+separate them.
+
+Splitting into molecular-weight quartiles:
+
+- the polar-group pattern holds inside every quartile, with a 0-vs-2 gap of
+  0.32–0.54 — no smaller than the unstratified 0.347, so size does not explain it;
+- but read down a column, within a fixed polar-group count, **heavier molecules
+  block more**. The apparent "bigger is safer" relationship visible before
+  stratifying was produced by polar groups, and the true direction is the opposite.
+
+The clearest cell: molecular weight ≤ 375 with both polar groups, n = 253,
+blocker rate 0.091.
+
+Correlation is not causation, so the claim stops at "molecules with more polar
+groups blocked less often in this dataset" — not at a mechanism.
+
+## Methodological findings
 
 **Morgan radius does not matter here.** AUROC was 0.922 / 0.923 / 0.920 for
 radius 1 / 2 / 3. The spread (0.003) sits inside the test-set resampling
@@ -97,12 +145,24 @@ different `random_state` moves AUROC by 0.0004 (SD). Resampling the test set
 moves it by 0.0050 (bootstrap SD, 1,000 resamples; Hanley–McNeil estimate
 0.0054). The larger one sets the resolution of any performance comparison.
 
-**An important fingerprint bit turned out to be a hash collision.** The
-top-ranked bit was set by two chemically unrelated fragments sharing one slot
-in the 2048-bit vector, so its "importance" could not be read as a single
-substructure. Impurity-based importances were cross-checked with permutation
-importance on held-out data, and a molecular-weight confounding check was run
-on the resulting groups.
+**Impurity-based importances needed cross-checking.** Of the top 50 bits by
+mean decrease in impurity, 8 (16%) had a permutation-importance drop of zero or
+below on held-out data — they would have been interpreted had MDI been trusted
+alone.
+
+**"Used by the model" and "drives performance" are different questions.** The
+largest permutation drop of any single bit was 0.00419, below the test-set
+resampling variation of 0.0082: no individual bit decides the score, because
+the same fragment sets several bits across radii and co-occurring fragments
+carry overlapping information. Whether the model *uses* a bit is judged against
+the spread of its own 5 repeats instead — for bit #807 that is 0.00047, so its
+drop is 9× its own noise while still short of moving the overall score.
+
+**The scaffold-split drop is unusually large.** 0.923 → 0.828, a drop of 0.0953
+— 11× the scaffold-split measurement error of 0.0082, with non-overlapping 95%
+intervals, and about twice the 0.02–0.05 typical of public benchmarks. Many
+molecules in this set share a scaffold with a sibling. Both numbers are
+reported: 0.923 as an upper bound, 0.828 as a lower bound.
 
 **Decision thresholds must be chosen on the training set.** Picking a threshold
 by looking at test-set performance inflates reported metrics; thresholds here
