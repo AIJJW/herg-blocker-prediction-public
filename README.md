@@ -60,6 +60,21 @@ The 825 test rows contain 824 unique InChIKeys: sildenafil appears twice in
 in `hERG_Karim` as well, indicating the files were concatenated without a
 deduplication step.
 
+Matching is on the **full** standard InChIKey. Relaxing it to the 14-character
+connectivity block removes 833 rows rather than 825, because eight retained
+training rows are protonation or stereochemical variants of external test
+compounds — among them aspirin, neutral in the training rows and the carboxylate
+in `external_test_set_neg.csv`. In three of those eight the two labels disagree.
+So the excluded condition is free of the test compounds themselves, not of every
+representation of them.
+
+Deduplication is missing upstream as well: the CardioTox training file already
+contains 177 rows that repeat a structure present elsewhere in it (175 distinct
+keys, no conflicting labels), so the release holds 13,267 distinct structures in
+13,445 rows. Those duplicates do not inflate the internal split materially — 51
+of the 2,689 random-split test rows have a structural twin in train, and removing
+duplicates moves AUROC 0.9233 to 0.9218, inside the 0.005 measurement noise.
+
 ### Effect on reported performance
 
 Only the training data differs; every model setting is held fixed.
@@ -69,6 +84,12 @@ Only the training data differs; every model setting is held fixed.
 | `external_test_set_pos.csv` (n=44) | 0.814 | 1.000 | +0.186 |
 | `external_test_set_neg.csv` (n=41) | 0.770 | 1.000 | +0.230 |
 | `external_test_set_new.csv` (n=740) | 0.787 | 1.000 | +0.213 |
+
+The effect is not a property of random forests. With logistic regression on the
+same fingerprints and nothing else changed, AUROC rises from 0.829 to 0.917
+(n=44), from 0.833 to 0.930 (n=41) and from 0.731 to 0.929 (n=740): a linear
+model cannot recall a training row the way a fully grown tree can, and it still
+gains 0.09 to 0.20.
 
 A random forest is an extreme case because it can memorise its training rows,
 so 1.000 is an upper bound on the effect. But any model trained on the
@@ -110,8 +131,9 @@ between them.
 **The effect does not ride on lipophilicity.** Hydroxyl-only (logP 3.55) and
 both-groups (logP 3.59) have essentially the same logP but blocker rates of
 0.459 and 0.288. TPSA and H-bond donor/acceptor counts, by contrast, move
-monotonically against blocker rate. This is consistent with the week-1
-logP-only baseline stalling at AUROC 0.702.
+monotonically against blocker rate. This is consistent with the
+logP-only baseline stalling at AUROC 0.702 on the week-2 test set (0.683 over the
+full dataset in week 1).
 
 **Stratifying by molecular weight reverses the sign of a relationship.**
 Polar-rich molecules are also heavier (mean 398 → 471). Adding the functional
@@ -174,11 +196,12 @@ are selected by cross-validation on training data only.
 
 | Notebook | Contents |
 | --- | --- |
-| `hERG_Week1.ipynb` | EDA and single-descriptor baselines (logP AUROC 0.683) |
+| `hERG_Week1.ipynb` | EDA and single-descriptor baselines (logP AUROC 0.683, computed over the full dataset before any split) |
 | `hERG_Week2.ipynb` | Morgan fingerprints + random forest; uncertainty decomposition |
 | `hERG_Week3.ipynb` | Scaffold split re-evaluation; important-bit back-tracing |
 | `hERG_Week4.ipynb` | Dataset identity check; like-for-like comparison with the paper |
 | `hERG_contamination_check.ipynb` | Contamination quantification (clean vs. dirty training sets) |
+| `repro_from_cardiotox.py` | The same comparison built from the CardioTox source files alone — no TDC account, no Dataverse dependency |
 
 ---
 
@@ -193,6 +216,15 @@ Then run `hERG_contamination_check.ipynb`. It downloads `hERG_Karim` from TDC,
 takes the three external test files from the
 [CardioTox repository](https://github.com/Abdulk084/CardioTox) `data/` folder,
 matches them by InChIKey, and trains both models.
+
+Harvard Dataverse (which serves the TDC file) is occasionally unavailable. The
+same comparison can be rebuilt from the CardioTox distribution alone, which also
+ships the training set itself in `data/train_validation_cardio_tox_data.tar.xz`
+(12,620 rows, 6,643 / 5,977):
+
+```bash
+python repro_from_cardiotox.py
+```
 
 Expected checkpoints:
 
