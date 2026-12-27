@@ -91,6 +91,12 @@ same fingerprints and nothing else changed, AUROC rises from 0.829 to 0.917
 model cannot recall a training row the way a fully grown tree can, and it still
 gains 0.09 to 0.20.
 
+The inflation is also graded, not a threshold effect. Adding only part of the
+825 rows to the training set (`partial_overlap_curve.py`) gives AUROC 0.787 /
+0.863 / 0.954 / 0.987 / 1.000 on the 740-compound set at 0, 25, 50, 75 and 100%
+overlap, so a study that absorbs part of an external test set is not protected
+by the overlap being partial.
+
 A random forest is an extreme case because it can memorise its training rows,
 so 1.000 is an upper bound on the effect. But any model trained on the
 distributed file has seen these molecules, so comparisons against the
@@ -202,6 +208,7 @@ are selected by cross-validation on training data only.
 | `hERG_Week4.ipynb` | Dataset identity check; like-for-like comparison with the paper |
 | `hERG_contamination_check.ipynb` | Contamination quantification (clean vs. dirty training sets) |
 | `repro_from_cardiotox.py` | The same comparison built from the CardioTox source files alone — no TDC account, no Dataverse dependency |
+| `partial_overlap_curve.py` | AUROC as a function of how much of the external test sets leaks into training |
 
 ---
 
