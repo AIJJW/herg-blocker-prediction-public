@@ -218,6 +218,7 @@ are selected by cross-validation on training data only.
 | `partial_overlap_curve.py` | AUROC as a function of how much of the external test sets leaks into training |
 | `scaffold_split_spread.py` | The scaffold-split AUROC under the deterministic assignment and under five random ones |
 | `cardiotox_vs_ctoxpred.py` | Overlap between the CardioTox training file and the CToxPred hERG-70 / hERG-60 evaluation sets |
+| `uniherg_membership.py` | Which benchmark compounds sit inside UnihERG_DB, and how its split file flags them |
 
 ---
 
