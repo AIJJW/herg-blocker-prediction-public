@@ -64,9 +64,16 @@ Matching is on the **full** standard InChIKey. Relaxing it to the 14-character
 connectivity block removes 833 rows rather than 825, because eight retained
 training rows are protonation or stereochemical variants of external test
 compounds — among them aspirin, neutral in the training rows and the carboxylate
-in `external_test_set_neg.csv`. In three of those eight the two labels disagree.
-So the excluded condition is free of the test compounds themselves, not of every
-representation of them.
+in `external_test_set_neg.csv`. In three of those eight the two labels disagree:
+amitriptyline is a blocker in training and a non-blocker in
+`external_test_set_neg.csv`, while cibenzoline and sibutramine are non-blockers in
+training and blockers in `external_test_set_pos.csv`. In each of the three the
+training row is the protonated cation and the external row the neutral form. The
+five that agree are aspirin, trimebutine, disopyramide, mosapride and one further
+dibenzodiazepine (no PubChem record under its key). Names were resolved from the
+external-side standard InChIKeys through NCBI E-utilities. So the excluded
+condition is free of the test compounds themselves, not of every representation
+of them.
 
 Deduplication is missing upstream as well: the CardioTox training file already
 contains 177 rows that repeat a structure present elsewhere in it (175 distinct
