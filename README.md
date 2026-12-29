@@ -105,15 +105,24 @@ no-skill baseline of 0.046, and 1.000 as distributed.
 An independent tool reaches the same place. BenchAudit 2.1, released with the
 2026 Chemical Science audit of 51 benchmark configurations, was run unmodified on
 the reconstructed release (`benchaudit_herg.py`). With the release as training and
-the 825 external rows as the test set it reports 824 of 825 test rows already in
-training and a mean nearest-neighbour Tanimoto of 1.000 with standard deviation 0;
-with those rows excluded the nearest neighbour falls to 0.373, and it independently
-recovers the three cross-split label conflicts. Audited the way that paper audits a
-benchmark, against its own random 80/20 split, the release instead shows 199 of
-2,689 test rows (7.4 per cent) sharing a structure with training and 3,882
-train-test activity cliffs: real problems, but not this one. The 824 are invisible
-to a within-benchmark check. That audit's 22 TDC configurations are all ADME
+the 825 external rows as the test set it reports every one of those rows already in
+training -- 824 shared structures, the 825th row being the duplicate -- and a mean
+nearest-neighbour Tanimoto of 1.000 with standard deviation 0; with those rows
+excluded the nearest neighbour falls to 0.373, and it independently recovers the
+three cross-split label conflicts. That audit's 22 TDC configurations are all ADME
 endpoints, so no hERG set was among them.
+
+Audited the way that paper audits a benchmark -- against its own random 80/20 split
+-- the release is not clean either, but the problem is a different size. BenchAudit
+reports 199 structures shared between the two sides of that split, sitting on 208 of
+the 2,689 test rows (7.7 per cent), along with 3,882 train-test activity cliffs and
+nine cross-split label conflicts. `random_split_leak.py` prices that leak: dropping
+the 208 rows moves AUROC from 0.9189 to 0.9127, and removing their training-side
+twins instead gives 0.9061, while dropping 208 rows at random moves it by less than
+0.0001. So the leak is real and worth roughly 0.006 to 0.013 AUROC -- against the
+0.21 that absorbing the external test sets is worth. None of the 824 shows up in
+that check at all: contamination that consists of a benchmark swallowing another
+study's test sets whole is invisible from inside the benchmark.
 
 The inflation is also graded, not a threshold effect. Adding only part of the
 825 rows to the training set (`partial_overlap_curve.py`) gives AUROC 0.787 /
@@ -235,6 +244,7 @@ are selected by cross-validation on training data only.
 | `partial_overlap_curve.py` | AUROC as a function of how much of the external test sets leaks into training |
 | `scaffold_split_spread.py` | The scaffold-split AUROC under the deterministic assignment and under five random ones |
 | `benchaudit_herg.py` | The release audited with BenchAudit 2.1, the toolkit from the 2026 Chemical Science benchmark audit |
+| `random_split_leak.py` | What the leak inside a random split of the release is worth, against a random-drop control |
 | `cardiotox_vs_ctoxpred.py` | Overlap between the CardioTox training file and the CToxPred hERG-70 / hERG-60 evaluation sets |
 | `uniherg_membership.py` | Which benchmark compounds sit inside UnihERG_DB, and how its split file flags them |
 

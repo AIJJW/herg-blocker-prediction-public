@@ -28,15 +28,17 @@ similarity threshold 0.9:
                                           A          B          C
   rows, train / test                10756/2689  13445/825  12620/825
   duplicate rows (cleaned SMILES)        700       1525        700
-  test rows also in training             199        824          7
+  shared structures, train vs test       199        824          7
   mean nearest-neighbour Tanimoto     0.7936     1.0000     0.3731
      standard deviation               0.1962     0.0000     0.1348
   cross train-test label conflicts         9          3          3
   activity cliffs, train x test         3882         84         68
 
-Case B is the release as a user receives it: 824 of the 825 external rows -- every
-distinct structure in them -- are already in training, and the mean nearest
-neighbour of a test compound sits at Tanimoto 1.000 with standard deviation 0.
+The contamination row counts shared structures, not rows: it is len(set(train) &
+set(test)) on cleaned SMILES. Case B is the release as a user receives it, where
+every one of the 825 external rows is already in training -- 824 structures, the
+825th row being the duplicate -- and the mean nearest neighbour of a test compound
+sits at Tanimoto 1.000 with standard deviation 0.
 Case C is the same evaluation with them removed, where the nearest neighbour falls
 to 0.373: the external sets are far from the training set once they are not in it.
 The seven residual matches in C are structures that ChEMBL standardisation merges,
@@ -45,9 +47,10 @@ cross label conflicts are amitriptyline, cibenzoline and sibutramine.
 
 Case A is the point worth keeping. Audited the way the Chemical Science paper audits
 a benchmark -- its own training and test splits, against each other -- the release
-is not clean either: 199 of 2689 test rows, 7.4 per cent, carry a structure that is
-also in training, against the roughly 1.3 per cent exact leaks that paper reports
-for its drug-target test rows. But the 824 of case B are invisible to that audit.
+is not clean either: 199 structures are shared across that split, sitting on 208 of
+the 2689 test rows, 7.7 per cent, against the roughly 1.3 per cent exact leaks that
+paper reports for its drug-target test rows. random_split_leak.py prices that leak
+at 0.006 to 0.013 AUROC. But the 824 of case B are invisible to that audit.
 Contamination that consists of a benchmark absorbing another study's test sets whole
 does not show up in a within-benchmark check; it shows up only when the two are put
 side by side.
