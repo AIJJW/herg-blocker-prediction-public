@@ -102,6 +102,19 @@ Average precision tells the same story and is the fairer summary on the
 740-compound set, whose blocker fraction is 0.046: 0.242 excluded against a
 no-skill baseline of 0.046, and 1.000 as distributed.
 
+An independent tool reaches the same place. BenchAudit 2.1, released with the
+2026 Chemical Science audit of 51 benchmark configurations, was run unmodified on
+the reconstructed release (`benchaudit_herg.py`). With the release as training and
+the 825 external rows as the test set it reports 824 of 825 test rows already in
+training and a mean nearest-neighbour Tanimoto of 1.000 with standard deviation 0;
+with those rows excluded the nearest neighbour falls to 0.373, and it independently
+recovers the three cross-split label conflicts. Audited the way that paper audits a
+benchmark, against its own random 80/20 split, the release instead shows 199 of
+2,689 test rows (7.4 per cent) sharing a structure with training and 3,882
+train-test activity cliffs: real problems, but not this one. The 824 are invisible
+to a within-benchmark check. That audit's 22 TDC configurations are all ADME
+endpoints, so no hERG set was among them.
+
 The inflation is also graded, not a threshold effect. Adding only part of the
 825 rows to the training set (`partial_overlap_curve.py`) gives AUROC 0.787 /
 0.863 / 0.954 / 0.987 / 1.000 on the 740-compound set at 0, 25, 50, 75 and 100%
@@ -221,6 +234,7 @@ are selected by cross-validation on training data only.
 | `repro_from_cardiotox.py` | The same comparison built from the CardioTox source files alone — no TDC account, no Dataverse dependency |
 | `partial_overlap_curve.py` | AUROC as a function of how much of the external test sets leaks into training |
 | `scaffold_split_spread.py` | The scaffold-split AUROC under the deterministic assignment and under five random ones |
+| `benchaudit_herg.py` | The release audited with BenchAudit 2.1, the toolkit from the 2026 Chemical Science benchmark audit |
 | `cardiotox_vs_ctoxpred.py` | Overlap between the CardioTox training file and the CToxPred hERG-70 / hERG-60 evaluation sets |
 | `uniherg_membership.py` | Which benchmark compounds sit inside UnihERG_DB, and how its split file flags them |
 
