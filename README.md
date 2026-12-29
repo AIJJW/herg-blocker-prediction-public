@@ -98,6 +98,10 @@ same fingerprints and nothing else changed, AUROC rises from 0.829 to 0.917
 model cannot recall a training row the way a fully grown tree can, and it still
 gains 0.09 to 0.20.
 
+Average precision tells the same story and is the fairer summary on the
+740-compound set, whose blocker fraction is 0.046: 0.242 excluded against a
+no-skill baseline of 0.046, and 1.000 as distributed.
+
 The inflation is also graded, not a threshold effect. Adding only part of the
 825 rows to the training set (`partial_overlap_curve.py`) gives AUROC 0.787 /
 0.863 / 0.954 / 0.987 / 1.000 on the 740-compound set at 0, 25, 50, 75 and 100%

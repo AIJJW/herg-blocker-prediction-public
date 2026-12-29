@@ -10,12 +10,12 @@ no TDC account and no Harvard Dataverse availability.
 
 Both are scored on the same three external test sets. Expected output:
 
-  clean  pos  n=  44  AUROC=0.8143  MCC=0.4240
-  clean  neg  n=  41  AUROC=0.7697  MCC=0.4523
-  clean  new  n= 740  AUROC=0.7872  MCC=0.1726
-  dirty  pos  n=  44  AUROC=1.0000  MCC=1.0000
-  dirty  neg  n=  41  AUROC=1.0000  MCC=1.0000
-  dirty  new  n= 740  AUROC=1.0000  MCC=1.0000
+  clean  pos  n=  44  AUROC=0.8143  MCC=0.4240  AP=0.9096 (no-skill 0.6818)
+  clean  neg  n=  41  AUROC=0.7697  MCC=0.4523  AP=0.4602 (no-skill 0.2683)
+  clean  new  n= 740  AUROC=0.7872  MCC=0.1726  AP=0.2418 (no-skill 0.0459)
+  dirty  pos  n=  44  AUROC=1.0000  MCC=1.0000  AP=1.0000 (no-skill 0.6818)
+  dirty  neg  n=  41  AUROC=1.0000  MCC=1.0000  AP=1.0000 (no-skill 0.2683)
+  dirty  new  n= 740  AUROC=1.0000  MCC=1.0000  AP=1.0000 (no-skill 0.0459)
 
   CardioTox training file: 12620 rows, 6643 blockers / 5977 non-blockers
   union with the 825 external rows: 6718 blockers / 6727 non-blockers
@@ -35,7 +35,7 @@ from rdkit import Chem, RDLogger
 from rdkit.Chem import rdFingerprintGenerator
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import matthews_corrcoef, roc_auc_score
+from sklearn.metrics import average_precision_score, matthews_corrcoef, roc_auc_score
 
 RDLogger.DisableLog("rdApp.*")
 
@@ -128,7 +128,11 @@ def main() -> None:
                 g = scored[scored.src == src]
                 auroc = roc_auc_score(g.ACTIVITY, g.p)
                 mcc = matthews_corrcoef(g.ACTIVITY, (g.p >= 0.5).astype(int))
-                print(f"  {tag:5s} {src:4s} n={len(g):4d}  AUROC={auroc:.4f}  MCC={mcc:.4f}")
+                ap = average_precision_score(g.ACTIVITY, g.p)
+                print(
+                    f"  {tag:5s} {src:4s} n={len(g):4d}  AUROC={auroc:.4f}  MCC={mcc:.4f}"
+                    f"  AP={ap:.4f} (no-skill {g.ACTIVITY.mean():.4f})"
+                )
 
 
 if __name__ == "__main__":
