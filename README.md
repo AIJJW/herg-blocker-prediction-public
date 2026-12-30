@@ -257,6 +257,7 @@ are selected by cross-validation on training data only.
 | `threshold_and_calibration.py` | MCC across the threshold range, and how far the probabilities are from calibrated |
 | `cardiotox_vs_ctoxpred.py` | Overlap between the CardioTox training file and the CToxPred hERG-70 / hERG-60 evaluation sets |
 | `uniherg_membership.py` | Which benchmark compounds sit inside UnihERG_DB, and how its split file flags them |
+| `notebook_numbers.py` | The notebooks' own figures (logP baselines, random-split AUROC, de-duplicated re-run) rebuilt without TDC |
 
 ---
 
