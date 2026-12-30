@@ -54,7 +54,13 @@ error on 44 molecules is 0.02 to 0.07, which is the width of the effect itself.
 
 Usage:  python delong_and_capacity.py
 Needs:  rdkit, scikit-learn, pandas, scipy  (no PyTDC)
+
+Runs on scikit-learn before and after 1.10, which renamed LogisticRegression's `C`
+to `alpha = 1 / C`; see `_logreg` below. The regularisation strengths are labelled
+by C throughout, since that is what the table above reports.
 """
+
+import inspect
 
 import numpy as np
 import pandas as pd
@@ -126,14 +132,29 @@ def _rf(**kw):
     return RandomForestClassifier(n_estimators=500, n_jobs=-1, random_state=SEED, **kw)
 
 
+# scikit-learn 1.10 deprecated LogisticRegression's `C` in favour of `alpha = 1 / C`
+# and removes it in 1.14, while versions before 1.10 do not accept `alpha`. Probe the
+# signature once and pass whichever this install takes, so the script runs on both and
+# stops emitting a FutureWarning per fit. The two are the same model: on this project's
+# own data, every C in SWEEP_C and its matching alpha give coefficient vectors and
+# external-set probabilities that agree exactly, at 256 and at 2,048 bits.
+_TAKES_ALPHA = "alpha" in inspect.signature(LogisticRegression).parameters
+
+
+def _logreg(C: float = 1.0, **kw):
+    """Logistic regression at inverse-regularisation strength `C`, either spelling."""
+    strength = {"alpha": 1.0 / C} if _TAKES_ALPHA else {"C": C}
+    return LogisticRegression(max_iter=5000, random_state=SEED, **strength, **kw)
+
+
 # (label, fingerprint width, constructor). Ordered as in the docstring table.
 FAMILIES = [
     ("RF unlimited depth", 2048, _rf),
     ("1-NN (pure lookup)", 2048, lambda: KNeighborsClassifier(1, metric="jaccard")),
-    ("logistic regression C=1", 2048, lambda: LogisticRegression(max_iter=5000, random_state=SEED)),
+    ("logistic regression C=1", 2048, lambda: _logreg(1.0)),
     ("RF max_depth=8", 2048, lambda: _rf(max_depth=8)),
     ("RF max_depth=4", 2048, lambda: _rf(max_depth=4)),
-    ("logistic regression C=0.01", 256, lambda: LogisticRegression(max_iter=5000, C=0.01, random_state=SEED)),
+    ("logistic regression C=0.01", 256, lambda: _logreg(0.01)),
 ]
 
 # The regularisation sweep behind the claim that the gap is a capacity effect.
@@ -193,7 +214,7 @@ def main() -> None:
     X_clean, X_ext, X_dirty = features(2048)
     for C in SWEEP_C:
         fits = {
-            tag: LogisticRegression(max_iter=5000, C=C, random_state=SEED).fit(X, y)
+            tag: _logreg(C).fit(X, y)
             for tag, X, y in (("clean", X_clean, y_clean), ("dirty", X_dirty, y_dirty))
         }
         train_auc = roc_auc_score(y_dirty, fits["dirty"].predict_proba(X_dirty)[:, 1])
