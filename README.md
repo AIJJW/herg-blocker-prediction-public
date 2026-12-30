@@ -251,6 +251,7 @@ are selected by cross-validation on training data only.
 | `hERG_contamination_check.ipynb` | Contamination quantification (clean vs. dirty training sets) |
 | `repro_from_cardiotox.py` | The same comparison built from the CardioTox source files alone — no TDC account, no Dataverse dependency |
 | `partial_overlap_curve.py` | AUROC as a function of how much of the external test sets leaks into training |
+| `delong_and_capacity.py` | DeLong's paired test on the clean-vs-dirty difference, and the gap across model families of decreasing capacity to memorise |
 | `scaffold_split_spread.py` | The scaffold-split AUROC under the deterministic assignment and under five random ones |
 | `benchaudit_herg.py` | The release audited with BenchAudit 2.1, the toolkit from the 2026 Chemical Science benchmark audit |
 | `random_split_leak.py` | What the leak inside a random split of the release is worth, against a random-drop control |
