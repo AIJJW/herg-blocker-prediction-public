@@ -98,6 +98,15 @@ same fingerprints and nothing else changed, AUROC rises from 0.829 to 0.917
 model cannot recall a training row the way a fully grown tree can, and it still
 gains 0.09 to 0.20.
 
+Two limits of the excluded model are worth naming, since neither shows up in
+AUROC. The Matthews coefficients in the table are taken at a threshold of 0.5;
+sweeping it raises test set III from 0.173 to 0.291 and the other two to 0.524
+and 0.510, so the low figure is part artefact and part real. And the
+probabilities are not calibrated to these sets: mean predicted probability 0.439
+where the blocker fraction is 0.046, with a Brier score worse than a constant
+predictor fixed at the prevalence (`threshold_and_calibration.py`). The external
+evaluation measures ranking, not calibrated risk.
+
 Average precision tells the same story and is the fairer summary on the
 740-compound set, whose blocker fraction is 0.046: 0.242 excluded against a
 no-skill baseline of 0.046, and 1.000 as distributed.
@@ -245,6 +254,7 @@ are selected by cross-validation on training data only.
 | `scaffold_split_spread.py` | The scaffold-split AUROC under the deterministic assignment and under five random ones |
 | `benchaudit_herg.py` | The release audited with BenchAudit 2.1, the toolkit from the 2026 Chemical Science benchmark audit |
 | `random_split_leak.py` | What the leak inside a random split of the release is worth, against a random-drop control |
+| `threshold_and_calibration.py` | MCC across the threshold range, and how far the probabilities are from calibrated |
 | `cardiotox_vs_ctoxpred.py` | Overlap between the CardioTox training file and the CToxPred hERG-70 / hERG-60 evaluation sets |
 | `uniherg_membership.py` | Which benchmark compounds sit inside UnihERG_DB, and how its split file flags them |
 
