@@ -29,6 +29,13 @@ The grades, and why the middle one exists:
   FAIL            the identifier does not resolve, or a metadata field contradicts
                   the draft. Nothing from this citation goes in.
 
+A claim held for the full text is released by reading the full text, not by arguing
+about it. Record that in the citation's `verified` map: the claim's text mapped to how
+it was checked, e.g. "JCIM PDF p.11610, 2026-12-31: eight datasets listed, Karim the
+eighth". The gate then grades it CITABLE and prints the provenance, so the next run
+does not re-open a question that has been settled. Anything not in that map is still
+checked against the abstract, so adding a citation never silently waives a claim.
+
 A citation is also flagged when two sources disagree about it. That is not pedantry:
 SciSpace lists the third author of 10.1021/acs.jcim.6c03072 as Pedro Reis, where
 Crossref and OpenAlex list Anastasia Pentina, Marina Garcia de Lomana and Alessandra
@@ -106,6 +113,23 @@ MANUSCRIPT_CITATIONS = [
             "no overlap figure for hERG_Karim, or for any other hERG benchmark, "
             "appears anywhere in it",
         ],
+        # Settled against the publisher PDF on 2026-12-31. Three of these can never
+        # be settled from an abstract, which is why the gate held them.
+        "verified": {
+            "lists the Karim dataset among the eight curated hERG collections":
+                "p.11610: 'For hERG, these include those of Doddareddy, Didziapetris, "
+                "Cai, Munawar, Negami, Siramshetty, Ryu, and Karim' - eight, Karim the "
+                "eighth; its ref 84 is the CardioTox paper hERG_Karim derives from",
+            'holds that these "reproduce rather than resolve the lack of '
+            'standardized evaluation"':
+                "p.11611, word for word: 'These datasets, however, reproduce rather "
+                "than resolve the lack of standardized evaluation.'",
+            "no overlap figure for hERG_Karim, or for any other hERG benchmark, "
+            "appears anywhere in it":
+                "full text searched for overlap, leakage, duplicate, contamination, "
+                "redundancy and for 13445, 12620 and 825: no hit in the body, the only "
+                "'deduplication' being a note on ChEMBL counts. TDC is never mentioned",
+        },
     },
     {
         "key": "Arab2024",
@@ -438,7 +462,12 @@ def check(citation: dict) -> dict:
 
     abstract = max((r.abstract for r in records), key=len, default="")
     out["abstract_chars"] = len(abstract)
+    recorded = citation.get("verified") or {}
     for claim in citation.get("claims", []):
+        if claim in recorded:
+            out["claims"].append({"claim": claim, "verdict": "supported",
+                                  "why": "full text: " + recorded[claim]})
+            continue
         verdict, why = claim_supported(claim, abstract)
         out["claims"].append({"claim": claim, "verdict": verdict, "why": why})
 
