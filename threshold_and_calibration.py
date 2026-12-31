@@ -12,6 +12,11 @@ Results on 2026-12-29, random forest, 500 trees, radius 2 / 2048 bits:
     II (neg)   41  0.268  0.7697    0.4523  0.510@0.62     0.233       0.196   0.530
     III (new) 740  0.046  0.7872    0.1726  0.291@0.86     0.201       0.044   0.439
 
+The `best MCC` column is an ORACLE value: the threshold is picked by looking at the
+test labels, which is legitimate as a diagnostic and illegitimate as a reported
+score. It answers "could a better threshold rescue this?" and nothing else; a
+threshold meant for use has to come from training data or a held-out split.
+
 Two things. The 0.5 threshold does understate the Matthews coefficient, but not by
 enough to rescue it: tuned to the best threshold, test set III still sits below 0.3.
 And the probabilities are not calibrated to these sets. A model trained on a nearly

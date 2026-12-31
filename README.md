@@ -101,7 +101,10 @@ gains 0.09 to 0.20.
 Two limits of the excluded model are worth naming, since neither shows up in
 AUROC. The Matthews coefficients in the table are taken at a threshold of 0.5;
 sweeping it raises test set III from 0.173 to 0.291 and the other two to 0.524
-and 0.510, so the low figure is part artefact and part real. And the
+and 0.510, so the low figure is part artefact and part real. Those swept figures
+are oracle values: the threshold is chosen on the test labels themselves, so they
+bound what the excluded model could do at its best and are not operating points,
+which would have to be set on training data or a held-out split. And the
 probabilities are not calibrated to these sets: mean predicted probability 0.439
 where the blocker fraction is 0.046, with a Brier score worse than a constant
 predictor fixed at the prevalence (`threshold_and_calibration.py`). The external
@@ -259,6 +262,7 @@ are selected by cross-validation on training data only.
 | `cardiotox_vs_ctoxpred.py` | Overlap between the CardioTox training file and the CToxPred hERG-70 / hERG-60 evaluation sets |
 | `uniherg_membership.py` | Which benchmark compounds sit inside UnihERG_DB, and how its split file flags them |
 | `notebook_numbers.py` | The notebooks' own figures (logP baselines, random-split AUROC, de-duplicated re-run) rebuilt without TDC |
+| `size_control_and_input_overlap.py` | What 825 training rows are worth when they are *not* the test rows, and whether any external compound reaches the model as the same fingerprint as a training row |
 | `citation_gate.py` | Checks a citation before it enters the manuscript: that it exists, that its metadata match, and whether an abstract can carry the claim made about it |
 
 ---
@@ -289,6 +293,30 @@ Expected checkpoints:
 - 44 / 44, 41 / 41 and 740 / 740 matched
 - 12,620 rows remaining, 6,643 blockers / 5,977 non-blockers
 - `dirty` model at AUROC 1.000 on all three test sets
+
+### Versions and settings
+
+The figures in the manuscript were reproduced under RDKit 2026.09.3,
+scikit-learn 1.10.0, pandas 3.0.5, NumPy 2.5.3 and SciPy 1.18.1. Two settings
+are worth stating because they are defaults rather than choices:
+
+- **Fingerprints ignore stereochemistry.** `featurize` calls
+  `GetMorganGenerator(radius=2, fpSize=2048)`, whose `includeChirality` defaults
+  to `False`. Two structures that a 27-character InChIKey separates by
+  stereochemistry alone would therefore reach the model as one input, and removing
+  rows by InChIKey would not have removed them. Run
+  `size_control_and_input_overlap.py` to check: no external compound's fingerprint
+  occurs anywhere in the excluded training set, with chirality off or on, and the
+  nearest neighbour of any external compound in that set is 0.698 Tanimoto.
+- **The forest is unrestricted.** `RandomForestClassifier(n_estimators=500,
+  random_state=42)` leaves depth, `max_features` and the leaf minima at their
+  library defaults, which is deliberate — `delong_and_capacity.py` exists to show
+  what happens when that capacity is taken away — but it does mean a future
+  scikit-learn release could move the absolute numbers.
+
+`repro_from_cardiotox.py` fetches the CardioTox files from that repository's
+`master` branch, which is mutable. Anyone reproducing this against a later state
+of that repository should keep their own copy of the files they used.
 
 ---
 
