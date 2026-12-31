@@ -167,6 +167,95 @@ MANUSCRIPT_CITATIONS = [
                 "evaluation sets, cut at 0.7 and 0.6 Tanimoto to their development set",
         },
     },
+    {
+        "key": "Khan2026",
+        "doi": "10.21203/rs.3.rs-11894291/v1",
+        "authors": ["Khan", "Khalid", "Ali", "Wahid", "Zhang"],
+        "year": 2026,
+        "venue": "Research Square",
+        "title": "Beyond structural similarity in molecular machine learning: "
+                 "evidence from ADMET benchmarks",
+        "claims": [
+            "scaffold-based evaluation does not explicitly assess transfer across "
+            "reporting sources",
+            "compares scaffold holdout against source holdout on hERG inhibition "
+            "among other endpoints",
+        ],
+        "verified": {
+            "compares scaffold holdout against source holdout on hERG inhibition "
+            "among other endpoints":
+                "abstract: 'whether close training analogues yield comparable "
+                "predictive performance under scaffold and source holdout across "
+                "three ChEMBL_37 regression endpoints: hERG inhibition, "
+                "LogP-labelled lipophilicity and reported solubility'",
+        },
+    },
+    {
+        "key": "CardioSafe2026",
+        "doi": "10.64898/2026.05.06.723181",
+        "authors": ["Jovanovi", "Weidener", "Brki"],
+        "year": 2026,
+        "venue": "bioRxiv",
+        "title": "CardioSafe: Multi-task prediction of cardiac ion channel activity "
+                 "with reverse-leak audited benchmarking",
+        "claims": [
+            "22 per cent of their Nav1.5 test compounds and 21 per cent of their "
+            "Cav1.2 test compounds were present in a comparator's training set",
+            "92 per cent of them as exact compound matches",
+            "a comparison the authors describe as statistically inconclusive became "
+            "a significant lead once the contaminated compounds were removed",
+        ],
+        "verified": {
+            "a comparison the authors describe as statistically inconclusive became "
+            "a significant lead once the contaminated compounds were removed":
+                "abstract, in two sentences: 'on the smaller Nav1.5 and Cav1.2 heads "
+                "the standard evaluation is statistically inconclusive' and 'after "
+                "removing these contaminated compounds, CardioSafe's lead on Nav1.5 "
+                "and Cav1.2 also reaches statistical significance'",
+        },
+    },
+    # The four references added to the bibliography. Checked for existence and for
+    # author, title, venue and year; the draft makes no claim about their contents
+    # beyond what it cites them for.
+    {
+        "key": "Huang2021-TDC",
+        "doi": "10.48550/arxiv.2102.09548",
+        "authors": ["Huang", "Fu", "Gao", "Zhao", "Roohani", "Leskovec", "Zitnik"],
+        "year": 2021,
+        "venue": "arXiv",
+        "title": "Therapeutics Data Commons: Machine Learning Datasets and Tasks for "
+                 "Drug Discovery and Development",
+        "claims": [],
+    },
+    {
+        "key": "HanleyMcNeil1982",
+        "doi": "10.1148/radiology.143.1.7063747",
+        "authors": ["Hanley", "McNeil"],
+        "year": 1982,
+        "venue": "Radiology",
+        "title": "The meaning and use of the area under a receiver operating "
+                 "characteristic (ROC) curve",
+        "claims": [],
+    },
+    {
+        "key": "BemisMurcko1996",
+        "doi": "10.1021/jm9602928",
+        "authors": ["Bemis", "Murcko"],
+        "year": 1996,
+        "venue": "Journal of Medicinal Chemistry",
+        "title": "The Properties of Known Drugs. 1. Molecular Frameworks",
+        "claims": [],
+    },
+    {
+        "key": "Wang2016",
+        "doi": "10.1021/acs.molpharmaceut.6b00471",
+        "authors": ["Wang", "Sun", "Liu", "Li", "Hou"],
+        "year": 2016,
+        "venue": "Molecular Pharmaceutics",
+        "title": "ADMET Evaluation in Drug Discovery. 16. Predicting hERG Blockers by "
+                 "Combining Multiple Pharmacophores and Machine Learning Approaches",
+        "claims": [],
+    },
 ]
 
 
@@ -428,6 +517,10 @@ def check(citation: dict) -> dict:
     landing = resolves(doi)
     out["resolves_to"] = landing
 
+    if not citation.get("title") and not citation.get("authors"):
+        out["notes"].append(
+            "no title or authors given, so only existence and the claims were checked"
+        )
     if not records:
         out["notes"].append("no registry (Crossref, DataCite, OpenAlex) holds this DOI")
         if not landing:
@@ -443,7 +536,11 @@ def check(citation: dict) -> dict:
     out["found"] = {"title": primary.title, "authors": primary.authors,
                     "year": primary.year, "venue": primary.venue}
 
-    ok_title, overlap = title_matches(citation["title"], primary.title)
+    # A field the caller did not give is not a field that disagrees: checking it
+    # against an empty string reported every --doi lookup as a mismatch.
+    ok_title, overlap = (True, 1.0)
+    if citation.get("title"):
+        ok_title, overlap = title_matches(citation["title"], primary.title)
     if not ok_title:
         out["notes"].append(
             f"TITLE MISMATCH ({overlap:.0%} overlap): draft says {citation['title']!r}, "
@@ -454,7 +551,8 @@ def check(citation: dict) -> dict:
         out["notes"].append(
             "AUTHOR MISMATCH: not in " + primary.source + ": " + ", ".join(missing)
         )
-    ok_year = primary.year is None or abs((primary.year or 0) - citation["year"]) <= 1
+    ok_year = (not citation.get("year") or primary.year is None
+               or abs(primary.year - citation["year"]) <= 1)
     if not ok_year:
         out["notes"].append(
             f"YEAR MISMATCH: draft says {citation['year']}, {primary.source} says {primary.year}"
