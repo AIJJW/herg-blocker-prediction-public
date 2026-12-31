@@ -168,6 +168,53 @@ MANUSCRIPT_CITATIONS = [
         },
     },
     {
+        "key": "Karim2021-CardioTox",
+        "doi": "10.1186/s13321-021-00541-z",
+        "authors": ["Karim", "Lee", "Balle", "Sattar"],
+        "year": 2021,
+        "venue": "Journal of Cheminformatics",
+        "title": "CardioTox net: a robust predictor for hERG channel blockade based "
+                 "on deep learning meta-feature ensembles",
+        "claims": [
+            "the archive contains 12,620 rows with 6,643 blockers and 5,977 "
+            "non-blockers",
+            "the published table reports external test set III as 30 blockers and "
+            "710 non-blockers, whereas the distributed file contains 34 and 706",
+            "the positive predictive value reported for that set, 0.113, is "
+            "recovered by 34 and not by 30",
+            "the reported NPV of 0.986 and MCC of 0.220 are recovered by 34 and not "
+            "by 30, so three of the reported metrics agree on the same reading",
+        ],
+        # Settled against the PMC full text (PMC8365955) on 2026-12-31, with the
+        # arithmetic recomputed from the paper's own reported sensitivity and
+        # specificity. Table 1 is typeset as inline formulas, so its counts have to
+        # be read out of the tex-math, not the rendered cell text.
+        "verified": {
+            "the archive contains 12,620 rows with 6,643 blockers and 5,977 "
+            "non-blockers":
+                "Table 1 gives the training set as 6643 blockers, 5977 non-blockers, "
+                "12620 total, which is exactly what the distributed archive holds",
+            "the published table reports external test set III as 30 blockers and "
+            "710 non-blockers, whereas the distributed file contains 34 and 706":
+                "Table 1 reads 30 / 710 / 740 for Test set-III; the released file "
+                "holds 34 / 706 / 740. Test sets I and II agree with the table "
+                "(30/14/44 and 11/30/41), so the discrepancy is confined to III - and "
+                "Test set-I's blocker count is itself 30, which is where a "
+                "transcription error would have come from",
+            "the positive predictive value reported for that set, 0.113, is "
+            "recovered by 34 and not by 30":
+                "Table 4 reports SEN 0.794 and SPE 0.698 for CardioTox on Test "
+                "set-III. 34/706 gives TP 27, FP 213, so PPV 27/240 = 0.113; 30/710 "
+                "gives TP 24, FP 214, so PPV 24/238 = 0.101. Reported: 0.113",
+            "the reported NPV of 0.986 and MCC of 0.220 are recovered by 34 and not "
+            "by 30, so three of the reported metrics agree on the same reading":
+                "same two confusion matrices: 34/706 gives NPV 493/500 = 0.986 and "
+                "MCC 0.2202; 30/710 gives NPV 496/502 = 0.988 and MCC 0.2105. "
+                "Table 4 reports NPV 0.986 and MCC 0.220, so all three of PPV, NPV "
+                "and MCC land on 34 and none on 30",
+        },
+    },
+    {
         "key": "Khan2026",
         "doi": "10.21203/rs.3.rs-11894291/v1",
         "authors": ["Khan", "Khalid", "Ali", "Wahid", "Zhang"],
