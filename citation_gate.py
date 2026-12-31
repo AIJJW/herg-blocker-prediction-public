@@ -142,8 +142,30 @@ MANUSCRIPT_CITATIONS = [
         "claims": [
             "the CardioTox training data overlaps their hERG-70 evaluation set by "
             "40 per cent and their hERG-60 set by 68 per cent",
-            "inferred a positive bias in the figures CardioTox reports on those sets",
+            "anticipated a positive bias in the figures CardioTox reports on those "
+            "sets, and named it data leakage",
+            "it does not mention the three external test sets of the CardioTox "
+            "study, the TDC release, or any relation between them",
         ],
+        # Settled against the publisher PDF on 2026-12-31.
+        "verified": {
+            "the CardioTox training data overlaps their hERG-70 evaluation set by "
+            "40 per cent and their hERG-60 set by 68 per cent":
+                "section 3.2.1, word for word: 'the training data used to construct "
+                "the CardioTox model had a 40% overlap with the hERG-70 data set and "
+                "a 68% overlap with the hERG-60 data set'",
+            "anticipated a positive bias in the figures CardioTox reports on those "
+            "sets, and named it data leakage":
+                "section 3.2.1: 'we anticipate that there is a positive bias in these "
+                "evaluation results for CardioTox'; section 4 calls it 'the data "
+                "leakage by CardioTox observed in the Section 3.2.1'. The draft read "
+                "'inferred' where the paper says 'anticipate': corrected",
+            "it does not mention the three external test sets of the CardioTox "
+            "study, the TDC release, or any relation between them":
+                "full text searched: no hit for TDC, Therapeutics Data Commons, or "
+                "External Test-1/-2/-3. hERG-70 and hERG-60 are the authors' own "
+                "evaluation sets, cut at 0.7 and 0.6 Tanimoto to their development set",
+        },
     },
 ]
 
