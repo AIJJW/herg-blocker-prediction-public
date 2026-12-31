@@ -98,6 +98,15 @@ same fingerprints and nothing else changed, AUROC rises from 0.829 to 0.917
 model cannot recall a training row the way a fully grown tree can, and it still
 gains 0.09 to 0.20.
 
+It does track capacity, though, so the wording above should not be read as
+saying the gap is independent of it. At C=1 that linear model still scores
+0.940 on its own training rows, and `delong_and_capacity.py` shows the gap
+following that number down the ladder: +0.32 for a 1-nearest-neighbour lookup,
++0.21 for the unrestricted forest, +0.19 at C=1, +0.09 at depth 8, +0.04 at
+depth 4, +0.03 for a 256-bit logistic regression at C=0.01 whose training AUROC
+(0.776) is close to its held-out value. The part that survives where a model can
+no longer look the answer up is +0.03 to +0.04, about a fifth of the +0.21.
+
 Two limits of the excluded model are worth naming, since neither shows up in
 AUROC. The Matthews coefficients in the table are taken at a threshold of 0.5;
 sweeping it raises test set III from 0.173 to 0.291 and the other two to 0.524
