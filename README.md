@@ -259,6 +259,8 @@ are selected by cross-validation on training data only.
 | `benchaudit_herg.py` | The release audited with BenchAudit 2.1, the toolkit from the 2026 Chemical Science benchmark audit |
 | `random_split_leak.py` | What the leak inside a random split of the release is worth, against a random-drop control |
 | `threshold_and_calibration.py` | MCC across the threshold range, and how far the probabilities are from calibrated |
+| `tdc_direct_match.py` | The decomposition checked against the TDC release as served, not against a reconstruction |
+| `size_control.py` | What 825 random training rows are worth, over enough draws to be stable |
 | `cardiotox_vs_ctoxpred.py` | Overlap between the CardioTox training file and the CToxPred hERG-70 / hERG-60 evaluation sets |
 | `uniherg_membership.py` | Which benchmark compounds sit inside UnihERG_DB, and how its split file flags them |
 | `lookup_band.py` | How far a pure lookup could reproduce hERG-LTN's reported accuracy on External Test-1 |
